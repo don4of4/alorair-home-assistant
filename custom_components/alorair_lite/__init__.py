@@ -6,6 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import AlorairClient
@@ -34,6 +35,7 @@ PLATFORMS = [
     Platform.SWITCH,
     Platform.SELECT,
 ]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 type AlorairConfigEntry = ConfigEntry[AlorairCoordinator | LocalAlorairCoordinator]
 
 

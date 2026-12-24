@@ -43,7 +43,7 @@ async def unit(hass, request):
         await hass.config_entries.async_add(configured)
         await hass.async_block_till_done()
         assert configured.state is config_entries.ConfigEntryState.LOADED
-        device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, MAC)})
+        device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, MAC), configured.entry_id)
         assert device is not None
         registry = er.async_get(hass)
         feedback_id = registry.async_get_entity_id("sensor", DOMAIN, f"{MAC}_last_command")
