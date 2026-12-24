@@ -8,8 +8,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      # setup-uv publishes no major-version tags after v7. This commit is v10.4.2.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           python-version: "3.14"
       - name: Check dependency source consistency
@@ -28,13 +29,20 @@ jobs:
           uv run --no-sync pytest -q
       - name: Package installable files
         run: zip -r alorair_lite.zip custom_components/alorair_lite -x '*__pycache__*' '*.pyc'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: alorair-lite-integration
           path: alorair_lite.zip
       - name: Explain private distribution status
         if: github.event.repository.private
         run: echo 'Local checks passed. Public HACS validation is skipped because HACS does not support private repositories.' >> "$GITHUB_STEP_SUMMARY"
+  hassfest:
+    name: Home Assistant manifest validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Official hassfest image, built 2026-12-19. home-assistant/actions/hassfest runs its mutable :latest tag.
+      - uses: docker://ghcr.io/home-assistant/hassfest@sha256:26397c976eabb4f614cb11359c84afab05eb17c53b633a0ef4a891e00c5fdc94
   hacs:
     name: HACS public repository validation
     if: ${{ !github.event.repository.private }}
