@@ -1,6 +1,6 @@
 # Validation
 
-The integration is tested against Home Assistant 2026.6.2 using its actual config-flow, entity, service and reload machinery. Client tests use controlled HTTP and TCP servers to verify authentication, exact-device ownership, request formats, bounded failures and uncertain delivery without replay.
+The automated tests run against Home Assistant 2026.12.2 using its actual config-flow, entity, service and reload machinery. Client tests use controlled HTTP and TCP servers to verify authentication, exact-device ownership, request formats, bounded failures and uncertain delivery without replay.
 
 ## Hardware coverage
 

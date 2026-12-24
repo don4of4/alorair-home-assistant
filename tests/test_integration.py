@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 
 from custom_components.alorair_lite.api import AuthenticationError, CannotConnect, CommandError, ProtocolError
@@ -224,6 +225,12 @@ async def test_diagnostics_exclude_identity_credentials_and_raw_strings(hass):
     assert "SECRET" not in str(result)
     assert MAC not in str(result)
     assert "test@example.invalid" not in str(result)
+
+
+async def test_yaml_configuration_raises_a_repair_issue(hass):
+    assert await async_setup_component(hass, DOMAIN, {DOMAIN: {}})
+    issue = ir.async_get(hass).async_get_issue("homeassistant", f"config_entry_only_{DOMAIN}")
+    assert issue is not None
 
 
 async def test_real_setup_entity_services_and_unload(hass):
