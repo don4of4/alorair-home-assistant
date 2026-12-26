@@ -44,7 +44,7 @@ def main() -> None:
     icon = (component / "brand/icon.png").read_bytes()
     assert icon[:8] == b"\x89PNG\r\n\x1a\n", "Brand icon must be a PNG"
     width, height = struct.unpack(">II", icon[16:24])
-    assert width == height and width > 0, "Brand icon must be square"
+    assert width == height and width >= 256, "Brand icon must be square and at least 256x256"
     print(f"Local distribution checks passed: {manifest['version']}, minimum HA {hacs['homeassistant']}")
     print("This checks local files only; public HACS installation requires separate validation.")
 

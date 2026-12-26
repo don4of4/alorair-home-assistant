@@ -19,7 +19,7 @@ The observed Lite controller initiates native TCP on port 6100. A device-scoped 
 
 Starting with 0.3.1, both Home Assistant profiles register the same 24 entities. Version 0.4.0 adds measured inlet/outlet sensors and the Draining indicator, decoded from the appliance's native status reports. Both power controls share one coordinator, and ON is disabled by default. The dehumidifier keeps the cloud profile's stable identity; faults, purge and locator stay registered but unavailable locally. Review dependent automations against those limits. See [Local control and setup](LOCAL_CONTROL.md).
 
-This evidence is specific to one already-provisioned controller. Neither Lite app compatibility nor a matching enclosure establishes native TCP compatibility. Cold boot, persistent DNS/routing behavior, sustained offline operation and additional model/controller revisions remain unverified. The separate Sentinel/AlorAir-C TCP6200 implementation is not a supported alternative profile here.
+This evidence is specific to one already-provisioned controller. Neither Lite app compatibility nor a matching enclosure establishes native TCP compatibility. Cold boot, sustained offline operation and additional model/controller revisions remain unverified. The separate Sentinel/AlorAir-C TCP6200 implementation is not a supported alternative profile here.
 
 ## Manufacturer-listed Lite models
 
