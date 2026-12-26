@@ -1,6 +1,6 @@
 [project]
 name = "alorair-home-assistant"
-version = "0.4.0"
+version = "0.4.1"
 license = "MIT"
 requires-python = ">=3.14.2"
 dependencies = [
@@ -16,6 +16,12 @@ dev = [
     "pytest-cov",
     "ruff",
 ]
+
+[tool.uv]
+# Home Assistant requires orjson, which has known vulnerabilities and no fixed release. Its meteorjson-orjson
+# requirement already serves every `import orjson` from meteorjson, a patched fork, so the original is not installed
+# here. Remove this once Home Assistant pins a fixed orjson or drops it.
+exclude-dependencies = ["orjson"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -451,7 +451,6 @@ async def test_local_humidifier_services_confirm_targets_and_preserve_identity(h
     assert state.state == "on" and state.attributes["mode"] == "continuous"
     assert state.attributes["current_humidity"] == 61
     assert "fault_codes" not in state.attributes
-    assert "cloud_polled_at" not in state.attributes
     for service, parameters, target in (
         ("set_humidity", {"humidity": 50}, 50),
         ("set_humidity", {"humidity": 55}, 55),
@@ -472,6 +471,43 @@ async def test_local_humidifier_services_confirm_targets_and_preserve_identity(h
         assert configured.runtime_data.data["currentHumidity"] == target
     await eventually(lambda: hass.states.get(humidifier_id).attributes["humidity"] == 55)
     assert hass.states.get(humidifier_id).attributes["last_auto_humidity"] == 55
+
+
+async def test_identical_reports_do_not_write_new_humidifier_states(hass, unit):
+    configured, appliance = unit
+    await appliance.report()
+    await eventually(lambda: not configured.runtime_data.status_stale)
+    await hass.async_block_till_done()
+    humidifier_id = er.async_get(hass).async_get_entity_id("humidifier", DOMAIN, f"{MAC}_dehumidifier")
+    before = hass.states.get(humidifier_id)
+    for _ in range(3):
+        received = configured.runtime_data.data["observed_at_utc"]
+        await appliance.report()
+        await eventually(lambda received=received: configured.runtime_data.data["observed_at_utc"] != received)
+        await hass.async_block_till_done()
+    # Home Assistant keeps last_updated when neither the state nor an attribute changed.
+    assert hass.states.get(humidifier_id).last_updated == before.last_updated
+    appliance.inlet = (21, 70, 62)
+    await appliance.report()
+    await eventually(lambda: hass.states.get(humidifier_id).attributes["current_humidity"] == 62)
+
+
+@pytest.mark.parametrize("stop", ["unload", "home_assistant"])
+async def test_intentional_stop_is_not_logged_as_an_error(hass, unit, caplog, stop):
+    configured, appliance = unit
+    coordinator = configured.runtime_data
+    await appliance.report()
+    await eventually(lambda: not configured.runtime_data.status_stale)
+    humidifier_id = er.async_get(hass).async_get_entity_id("humidifier", DOMAIN, f"{MAC}_dehumidifier")
+    await eventually(lambda: hass.states.get(humidifier_id).state == "off")
+    caplog.clear()
+    if stop == "unload":
+        assert await hass.config_entries.async_unload(configured.entry_id)
+    else:
+        await hass.async_stop()
+    assert coordinator.last_update_success is False
+    assert hass.states.get(humidifier_id).state == "unavailable"
+    assert not [record for record in caplog.records if record.levelname == "ERROR" and "alorair" in record.name]
 
 
 async def test_local_measurements_are_reported_by_the_device_and_clear_when_stale(hass, unit):

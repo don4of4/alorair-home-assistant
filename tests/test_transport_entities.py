@@ -122,6 +122,9 @@ async def test_entity_registry_and_customizations_survive_transport_round_trip(h
             (domain, f"{MAC}_{key}") for domain, keys in ENTITY_KEYS.items() for key in keys
         }
 
+        sample_time_id = registry.async_get_entity_id("sensor", DOMAIN, f"{MAC}_sample_time")
+        assert registry.async_get(sample_time_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+
         # A user-chosen entity ID is also the reference used by dashboards and history.
         humidity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{MAC}_inHumidity")
         registry.async_update_entity(
