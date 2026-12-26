@@ -185,6 +185,13 @@ async def test_foreign_registry_device_cannot_select_units_entry(hass, unit, ide
     unit.client.async_experimental_action.assert_not_awaited()
 
 
+async def test_action_does_not_use_deprecated_device_registry_api(hass, unit, caplog, monkeypatch):
+    # Home Assistant reports each deprecated use only once per process.
+    monkeypatch.setattr("homeassistant.helpers.frame._REPORTED_INTEGRATIONS", set())
+    await call_action(hass, unit, "filters")
+    assert "will stop working in Home Assistant" not in caplog.text
+
+
 async def test_registered_but_unloaded_device_rejects_action(hass, unit):
     assert await hass.config_entries.async_unload(unit.entry.entry_id)
     assert dr.async_get(hass).async_get(unit.device.id) is not None

@@ -65,7 +65,6 @@ class AlorairHumidifier(AlorairEntity, HumidifierEntity, RestoreEntity):
             "last_auto_humidity": self.coordinator.last_auto_humidity,
             "fault_codes": faults(self.coordinator.data),
             "vendor_update_time": self.coordinator.data.get("updateTimeStr"),
-            "cloud_polled_at": self.coordinator.data.get("observed_at_utc"),
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
@@ -120,5 +119,4 @@ class AlorairLocalHumidifier(AlorairHumidifier):
             "pending_power": self.coordinator.pending_power,
             "restart_delay_remaining": self.coordinator.restart_delay_remaining,
             "last_auto_humidity": self.coordinator.last_auto_humidity,
-            "local_received_at": self.coordinator.data.get("observed_at_utc"),
         }

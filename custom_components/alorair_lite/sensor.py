@@ -92,6 +92,7 @@ class AlorairSampleTime(AlorairEntity, SensorEntity):
     _attr_name = "Device sample time"
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
 
     def __init__(self, coordinator) -> None:
         super().__init__(coordinator, "sample_time")

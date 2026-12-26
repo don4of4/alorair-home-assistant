@@ -3,7 +3,6 @@
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
@@ -35,13 +34,11 @@ def async_register_services(hass: HomeAssistant) -> None:
             raise ServiceValidationError("Select an ALORAIR Lite device registered in Home Assistant")
         entries = [
             entry
-            for entry_id in device.config_entries
-            if (entry := hass.config_entries.async_get_entry(entry_id)) and entry.domain == DOMAIN
+            for entry in hass.config_entries.async_loaded_entries(DOMAIN)
+            if (DOMAIN, entry.runtime_data.mac) in device.identifiers
         ]
-        if len(entries) != 1 or entries[0].state is not ConfigEntryState.LOADED:
+        if len(entries) != 1:
             raise ServiceValidationError("The selected ALORAIR Lite device must have one loaded integration entry")
-        if (DOMAIN, entries[0].runtime_data.mac) not in device.identifiers:
-            raise ServiceValidationError("The selected device identity does not match this ALORAIR Lite entry")
         parameters = {k: v for k, v in call.data.items() if k not in {"device_id", "action"}}
         if call.data["action"] in {"history", "operation_time"}:
             parameters.setdefault("period", "day")

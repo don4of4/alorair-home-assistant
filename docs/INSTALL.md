@@ -2,7 +2,7 @@
 
 Install the custom component, then choose **AlorAir-Lite cloud** or **Experimental local connection** through Home Assistant's UI in a build containing both profiles. The cloud profile is the default for existing entries. Home Assistant 2026.6.2 and one Lite-equipped Storm Pro have been tested with cloud control; see [Compatibility](COMPATIBILITY.md) before installing for another model or controller generation. The experimental local profile has separate [setup and validation limits](LOCAL_CONTROL.md); standalone endpoint tests do not mean the HA profile has been commissioned on hardware.
 
-**Current availability:** this public repository can be added to **HACS** (Home Assistant Community Store) as a custom integration repository. Version **0.3.0** includes the default cloud profile and opt-in experimental local control. It is not in HACS's default catalog. HACS download and migration on a running Home Assistant installation have not yet been exercised.
+**Current availability:** this public repository can be added to **HACS** (Home Assistant Community Store) as a custom integration repository. It includes the default cloud profile and, since version 0.3.0, opt-in experimental local control. It is not in HACS's default catalog. HACS download and update have been exercised on one running Home Assistant installation; moving a manual install to HACS has not.
 
 ## Requirements
 
@@ -33,14 +33,14 @@ Keep the existing **ALORAIR Lite** entry in **Settings → Devices & services**.
 
 ### Download a release
 
-Download `alorair-lite-<version>.zip` and `SHA256SUMS.txt` from the same version in [Releases](https://github.com/don4of4/alorair-home-assistant/releases). With both downloads in the same directory, verify them using `shasum -a 256 -c SHA256SUMS.txt` on macOS or `sha256sum -c SHA256SUMS.txt` on Linux. Extract the ZIP to a temporary directory; it contains `custom_components/alorair_lite/`. Copy the complete integration folder as described below.
+If a release has them attached, download `alorair-lite-<version>.zip` and `SHA256SUMS.txt` from the same version in [Releases](https://github.com/don4of4/alorair-home-assistant/releases). With both downloads in the same directory, verify them using `shasum -a 256 -c SHA256SUMS.txt` on macOS or `sha256sum -c SHA256SUMS.txt` on Linux. Extract the ZIP to a temporary directory; it contains `custom_components/alorair_lite/`. Copy the complete integration folder as described below.
 
 Alternatively, clone the published release with Git; no repository credentials are required:
 
 ```sh
 git clone https://github.com/don4of4/alorair-home-assistant.git
 cd alorair-home-assistant
-git checkout v0.3.0
+git checkout v0.4.1
 ```
 
 The checkout pins a published release instead of installing changes from `main`; choose a newer published release tag when appropriate.
@@ -95,15 +95,15 @@ Polling defaults to 30 seconds. The integration's **Configure** options allow 15
 
 **Enable experimental cloud actions** is off by default in **Configure**. Enabling it permits the **Experimental action** service for that selected Home Assistant device: history/filter/firmware-information reads and specific name/location/filter-maintenance changes. It does not enable raw commands, firmware installation, pairing or access-setting changes. See [Experimental actions](EXPERIMENTAL.md) for the allowlisted operations. Ordinary purge and locate controls do not require this option.
 
-The device page also includes **Fresh device sample**, **Device sample time**, **Fault codes**, **Last command** and **Refresh status** diagnostics/actions. Last command distinguishes awaiting feedback, device-reported results, cloud acknowledgements and uncertain/rejected/unobserved outcomes; none is an independent physical measurement. The dehumidifier's attributes distinguish `pending_power`, `restart_delay_remaining`, `vendor_update_time` and `cloud_polled_at`. Grain-per-pound, reported working-time and coil-temperature entities are disabled by default; enable them on the device's entity page only if useful, and preserve the protocol caveats about working-time reset behavior and coil units.
+The device page also includes **Fresh device sample**, **Device sample time**, **Fault codes**, **Last command** and **Refresh status** diagnostics/actions. Last command distinguishes awaiting feedback, device-reported results, cloud acknowledgements and uncertain/rejected/unobserved outcomes; none is an independent physical measurement. The dehumidifier's attributes distinguish `pending_power`, `restart_delay_remaining`, and, in cloud mode, `vendor_update_time`. Device sample time, grain-per-pound, reported working-time and coil-temperature entities are disabled by default (Device sample time since 0.4.1, for new entries only, because it changes with every report); enable them on the device's entity page only if useful, and preserve the protocol caveats about working-time reset behavior and coil units.
 
-Confirm that power, intake humidity, sample time and fault information match the intended unit. Start with a reversible humidity change while the unit reports on, then restore the original setting and check fresh feedback. Use **Purge drain** only with a connected drain route ready to receive water. A draining report confirms the reported mode, not actual flow. [Validation](LIVE_VALIDATION.md) describes the tested controls and remaining limits.
+Confirm that **Fresh device sample** is on and that power, intake humidity and fault information match the intended unit. Start with a reversible humidity change while the unit reports on, then restore the original setting and check fresh feedback. Use **Purge drain** only with a connected drain route ready to receive water. A draining report confirms the reported mode, not actual flow. [Validation](LIVE_VALIDATION.md) describes the tested controls and remaining limits.
 
 The integration creates device entities only. Any Home Assistant dashboard or automation using those entities is configured separately.
 
 ### Experimental local setup or reconfiguration
 
-Version 0.3.0 includes this opt-in experimental profile. Earlier releases, including v0.2.2, contain the cloud profile only.
+Version 0.3.0 and later include this opt-in experimental profile. Earlier releases, including v0.2.2, contain the cloud profile only.
 
 Choose **Experimental local connection** to configure an inbound TCP listener using an explicit bind IPv4, device IPv4, port (default 6100) and full Wi-Fi MAC. Router redirection and reachability must be prepared separately; this form does not discover or configure the appliance network. Follow [Experimental local control](LOCAL_CONTROL.md) before changing transport.
 
@@ -175,7 +175,7 @@ The root `LICENSE` is the authoritative MIT license text. After changing it, run
 
 The index-specific local `uv.lock` is excluded from Git, so run `uv lock --upgrade` before the export when moving to a new Home Assistant version.
 
-`pyproject.toml` pins the Home Assistant version used as the test baseline, together with the exact aiohttp and cryptography versions that release requires. Home Assistant pins many of its dependencies exactly, so a separate bump of one of them, such as Pillow or PyJWT, does not resolve. Update them by moving the Home Assistant baseline. After a move, `uv pip check` should report no conflicts. These are development dependencies; they do not change an installed Home Assistant system or the integration's empty runtime requirements.
+`pyproject.toml` pins the Home Assistant version used as the test baseline, together with the exact aiohttp and cryptography versions that release requires. Home Assistant pins many of its dependencies exactly, so a separate bump of one of them, such as Pillow or PyJWT, does not resolve. Update them by moving the Home Assistant baseline. After a move, `uv pip check` should report only that `orjson` is not installed. `exclude-dependencies` in `pyproject.toml` leaves it out because it has known vulnerabilities and no fixed release; Home Assistant itself serves `import orjson` from the patched `meteorjson` fork. These are development dependencies; they do not change an installed Home Assistant system or the integration's empty runtime requirements.
 
 CI also resolves `pyproject.toml` against the exported version constraints before installing the hash-pinned environment.
 
@@ -183,6 +183,6 @@ CI also resolves `pyproject.toml` against the exported version constraints befor
 
 `hacs.json` declares the display name and minimum Home Assistant version. HACS uses the source tree at the selected release tag, with all runtime files in `custom_components/alorair_lite/`. Leave `zip_release` unset: the attached release ZIP has a wrapper directory for manual installation, whereas HACS's ZIP-release mode expects a different archive layout.
 
-Local/CI distribution checks verify metadata consistency, the component layout and the bundled icon. A separate CI job runs Home Assistant's own validator, hassfest; its warnings do not fail the job, so read its output. It currently warns that the 110×110 brand icon is smaller than 256×256. The separate **HACS public repository validation** job uses the official HACS validator and runs only on public repositories; a skipped job while private is not a HACS validation pass. Actual HACS download, update and migration on a running Home Assistant installation remain unverified. See the [HACS publishing requirements](https://hacs.xyz/docs/publish/start/) and [integration requirements](https://hacs.xyz/docs/publish/integration/).
+Local/CI distribution checks verify metadata consistency, the component layout and the bundled icon. A separate CI job runs Home Assistant's own validator, hassfest; its warnings do not fail the job, so read its output. It currently warns that the 110×110 brand icon is smaller than 256×256. The separate **HACS public repository validation** job uses the official HACS validator and runs only on public repositories; a skipped job while private is not a HACS validation pass. HACS download and update have been exercised on one running installation; migration from a manual install remains unverified. See the [HACS publishing requirements](https://hacs.xyz/docs/publish/start/) and [integration requirements](https://hacs.xyz/docs/publish/integration/).
 
 When publishing a new version, keep `manifest.json`, the project version and the release tag consistent, run the checks, and create a GitHub release. A tag alone does not publish a new version to HACS when the project uses releases. Include `hacs.json` and the brand assets in the tagged source tree.

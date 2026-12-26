@@ -339,4 +339,6 @@ class LocalAlorairCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._watchdog_task.cancel()
             await asyncio.gather(self._watchdog_task, return_exceptions=True)
         await self.client.async_close()
-        self.async_set_update_error(UpdateFailed("Local device listener stopped"))
+        # An intentional stop is not an error; publish unavailability without an ERROR log.
+        self.last_update_success = False
+        self.async_update_listeners()
