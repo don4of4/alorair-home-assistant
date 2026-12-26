@@ -2,7 +2,7 @@
 
 Install the custom component, then choose **AlorAir-Lite cloud** or **Experimental local connection** through Home Assistant's UI in a build containing both profiles. The cloud profile is the default for existing entries. Home Assistant 2026.6.2 and one Lite-equipped Storm Pro have been tested with cloud control; see [Compatibility](COMPATIBILITY.md) before installing for another model or controller generation. The experimental local profile has separate [setup and validation limits](LOCAL_CONTROL.md); standalone endpoint tests do not mean the HA profile has been commissioned on hardware.
 
-**Current availability:** this public repository can be added to **HACS** (Home Assistant Community Store) as a custom integration repository. It includes the default cloud profile and, since version 0.3.0, opt-in experimental local control. It is not in HACS's default catalog. HACS download and update have been exercised on one running Home Assistant installation; moving a manual install to HACS has not.
+**Current availability:** this public repository can be added to **HACS** (Home Assistant Community Store) as a custom integration repository. It includes the default cloud profile and, since version 0.3.0, opt-in experimental local control. It is not in HACS's default catalog. HACS download, update and the move from a manual install have been exercised on one running Home Assistant installation.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ HACS downloads the component files; account setup still happens separately in **
 
 Back up Home Assistant and follow the HACS download steps above. Download the integration through HACS even if its files already exist: HACS [does not automatically adopt manually installed files](https://hacs.xyz/docs/faq/existing_elements/).
 
-Keep the existing **ALORAIR Lite** entry in **Settings → Devices & services**. Do not delete it or configure a second copy. Both methods install the same `alorair_lite` integration directory; downloading through HACS and restarting should retain the existing account entry, device/entity identities and automations. Verify the existing entities after the restart. This migration procedure has not yet been exercised against a public HACS installation.
+Keep the existing **ALORAIR Lite** entry in **Settings → Devices & services**. Do not delete it or configure a second copy. Both methods install the same `alorair_lite` integration directory; downloading through HACS and restarting should retain the existing account entry, device/entity identities and automations. Verify the existing entities after the restart. This has been done on one installation: versions 0.1.0 and 0.2.0 were copied in by hand, version 0.3.1 and later came through HACS, and the original account entry and its 24 entities are still in use.
 
 ## Manual installation
 
@@ -183,6 +183,6 @@ CI also resolves `pyproject.toml` against the exported version constraints befor
 
 `hacs.json` declares the display name and minimum Home Assistant version. HACS uses the source tree at the selected release tag, with all runtime files in `custom_components/alorair_lite/`. Leave `zip_release` unset: the attached release ZIP has a wrapper directory for manual installation, whereas HACS's ZIP-release mode expects a different archive layout.
 
-Local/CI distribution checks verify metadata consistency, the component layout and the bundled icon. A separate CI job runs Home Assistant's own validator, hassfest; its warnings do not fail the job, so read its output. It currently warns that the 110×110 brand icon is smaller than 256×256. The separate **HACS public repository validation** job uses the official HACS validator and runs only on public repositories; a skipped job while private is not a HACS validation pass. HACS download and update have been exercised on one running installation; migration from a manual install remains unverified. See the [HACS publishing requirements](https://hacs.xyz/docs/publish/start/) and [integration requirements](https://hacs.xyz/docs/publish/integration/).
+Local/CI distribution checks verify metadata consistency, the component layout and the bundled icon. A separate CI job runs Home Assistant's own validator, hassfest; its warnings do not fail the job, so read its output. The separate **HACS public repository validation** job uses the official HACS validator and runs only on public repositories; a skipped job while private is not a HACS validation pass. HACS download, update and migration from a manual install have been exercised on one running installation. See the [HACS publishing requirements](https://hacs.xyz/docs/publish/start/) and [integration requirements](https://hacs.xyz/docs/publish/integration/).
 
 When publishing a new version, keep `manifest.json`, the project version and the release tag consistent, run the checks, and create a GitHub release. A tag alone does not publish a new version to HACS when the project uses releases. Include `hacs.json` and the brand assets in the tagged source tree.
